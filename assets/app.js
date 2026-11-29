@@ -113,12 +113,28 @@
   }
   /* Statik tugma va menyu yozuvlarining asl (yangi alifbo) qiymatini saqlab qoliş */
   $$('#bnav a span, [data-uz-t]').forEach(function (el) { el.setAttribute('data-uz', el.textContent); });
-  $$('#viewer button[aria-label], #tbBack').forEach(function (el) { el.setAttribute('data-uz-al', el.getAttribute('aria-label') || ''); });
+  $$('#bnav a[title]').forEach(function (el) { el.setAttribute('data-uz-ti', el.getAttribute('title') || ''); });
+  $$('#viewer button[aria-label], #tbBack, #sbTog').forEach(function (el) { el.setAttribute('data-uz-al', el.getAttribute('aria-label') || ''); });
   function syncStaticAlpha() {
     var old = get('alpha', 'new') === 'old';
     $$('#bnav a span, [data-uz-t]').forEach(function (el) { var orig = el.getAttribute('data-uz'); if (orig != null) el.textContent = old ? toOldUz(orig) : orig; });
-    $$('#viewer button[aria-label], #tbBack').forEach(function (el) { var orig = el.getAttribute('data-uz-al'); if (orig) el.setAttribute('aria-label', old ? toOldUz(orig) : orig); });
+    $$('#bnav a[data-uz-ti]').forEach(function (el) { var orig = el.getAttribute('data-uz-ti'); if (orig) el.setAttribute('title', old ? toOldUz(orig) : orig); });
+    $$('#viewer button[aria-label], #tbBack, #sbTog').forEach(function (el) { var orig = el.getAttribute('data-uz-al'); if (orig) { var v = old ? toOldUz(orig) : orig; el.setAttribute('aria-label', v); if (el.id === 'sbTog') el.setAttribute('title', v); } });
   }
+  function applySb() {
+    var mini = !!get('sbMini', false);
+    document.documentElement.setAttribute('data-sb', mini ? 'mini' : 'full');
+    var btn = $('#sbTog');
+    if (btn) {
+      var lbl = mini ? 'Menyuni oçiş' : 'Menyuni yiğiş';
+      btn.setAttribute('data-uz-al', lbl);
+      var v = get('alpha', 'new') === 'old' ? toOldUz(lbl) : lbl;
+      btn.setAttribute('aria-label', v); btn.setAttribute('title', v);
+    }
+  }
+  var sbTog = $('#sbTog');
+  if (sbTog) sbTog.onclick = function () { put('sbMini', !get('sbMini', false)); applySb(); };
+  applySb();
   if (typeof MutationObserver !== 'undefined') {
     new MutationObserver(function (muts) {
       if (get('alpha', 'new') !== 'old' || alphaBusy) return;

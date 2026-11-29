@@ -1,6 +1,6 @@
 /* Service worker: tarmoq birinchi, internet bo'lmasa saqlangan nusxa */
-var CACHE = 'frm-v5';
-var CORE = ['./', 'index.html', 'manifest.webmanifest', 'assets/icon.svg', 'assets/app.css?v=12', 'assets/data.js?v=12', 'assets/tools.js?v=12', 'assets/app.js?v=12'];
+var CACHE = 'frm-v6';
+var CORE = ['./', 'index.html', 'manifest.webmanifest', 'assets/icon.svg', 'assets/app.css?v=13', 'assets/data.js?v=13', 'assets/tools.js?v=13', 'assets/app.js?v=13'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
