@@ -41,7 +41,7 @@
     if (loading[id]) return loading[id];
     loading[id] = new Promise(function (res) {
       var s = document.createElement('script');
-      s.src = 'assets/topics/' + id + '.js?v=8';
+      s.src = 'assets/topics/' + id + '.js?v=9';
       s.onload = function () { res(window.PSX_T[id] || null); };
       s.onerror = function () { delete loading[id]; res(null); };
       document.head.appendChild(s);
@@ -168,7 +168,7 @@
     if (window.PSX_P[id]) return Promise.resolve(window.PSX_P[id]);
     return new Promise(function (res) {
       var s = document.createElement('script');
-      s.src = 'assets/posters/p' + pad(n) + '.js?v=8';
+      s.src = 'assets/posters/p' + pad(n) + '.js?v=9';
       s.onload = function () { res(window.PSX_P[id] || null); };
       s.onerror = function () { res(null); };
       document.head.appendChild(s);
@@ -193,7 +193,7 @@
     var done = isRead(t);
     h += '<div class="btn-row"><button class="btn ' + (done ? 'gray' : 'green') + '" id="readBtn">' + (done ? '✓ Örganilgan (bekor qiliş)' : 'Öqib çiqdim') + '</button></div>';
     h += '<div class="btn-row"><button class="btn tonal" id="toTest">Bilimni sinaş: test</button></div>';
-    h += '<div class="card c-blue" style="margin-top:14px">' + cardH('download', 'Yuklab oliş') + '<p class="muted" style="font-size:14px">Maʼruza va taqdimotni qurilmaga saqlang, darsda ishlating.</p><div class="btn-row"><a class="btn tonal" href="assets/docs/' + t.id + '.docx" download>Word: maʼruza</a><a class="btn tonal" href="assets/docs/' + t.id + '.pptx" download>PowerPoint</a></div></div>';
+    h += '<div class="card c-blue" style="margin-top:14px">' + cardH('download', 'Yuklab oliş') + '<p class="muted" style="font-size:14px">Maʼruza va taqdimotni qurilmaga saqlang, darsda işlating.</p><div class="btn-row"><a class="btn tonal" href="assets/docs/' + t.id + '.docx" download>Word: maʼruza</a><a class="btn tonal" href="assets/docs/' + t.id + '.pptx" download>PowerPoint</a></div></div>';
     el.innerHTML = h;
     $('#readBtn').onclick = function () { setRead(t, !isRead(t)); tabLecture(el, t, d); };
     $('#toTest').onclick = function () { $('.chip[data-tab="test"]').click(); };
@@ -222,6 +222,10 @@
   function grade(p) { return p >= 86 ? ['Aʼlo!', 'green', 5] : p >= 71 ? ['Yaxşi', 'blue', 4] : p >= 56 ? ['Qoniqarli', 'orange', 3] : ['Mavzuni yana takrorlang', 'red', 2]; }
   function runQuiz(el, make, onDone) {
     var qs = make(), i = 0, right = 0, wrong = [];
+    if (!qs.length) {
+      el.innerHTML = '<div class="card result c-green"><h2>Barça savollar yakunlandi!</h2><p class="muted">Takrorlaş uçun savol qolmadi.</p></div>';
+      return;
+    }
     function show() {
       if (i >= qs.length) return finish();
       var q = qs[i];
@@ -265,6 +269,7 @@
     $('#fc').onclick = function () { flashcards(el, gl, function () { tabGlossary(el, t, d); }); };
   }
   function flashcards(el, list, back) {
+    if (!list || !list.length) { el.innerHTML = '<div class="empty">Kartoçkalar topilmadi.</div>'; return; }
     var arr = shuffle(list), i = 0;
     function show() {
       var g = arr[i];
@@ -366,11 +371,11 @@
     function calc() {
       var w = num($('#dw', el).value), k = num($('#dk', el).value), m = num($('#dm', el).value);
       var dose = w * k, capped = isFinite(m) && m > 0 && dose > m;
-      $('#dr', el).innerHTML = isFinite(dose) ? '<b>' + fmt(capped ? m : dose, 1) + ' mg</b><small>' + fmt(w, 1) + ' kg × ' + fmt(k, 2) + ' mg/kg = ' + fmt(dose, 1) + ' mg' + (capped ? ' → maksimal dozadan oşmasligi kerak: ' + fmt(m, 1) + ' mg' : '') + '</small>' : '<small>Qiymatlarni kiriting</small>';
+      $('#dr', el).innerHTML = isFinite(dose) && w > 0 && k > 0 ? '<b>' + fmt(capped ? m : dose, 1) + ' mg</b><small>' + fmt(w, 1) + ' kg × ' + fmt(k, 2) + ' mg/kg = ' + fmt(dose, 1) + ' mg' + (capped ? ' → maksimal dozadan oşmasligi kerak: ' + fmt(m, 1) + ' mg' : '') + '</small>' : '<small>Musbat qiymatlarni kiriting</small>';
       var c = num($('#sc', el).value), d = num($('#sd', el).value), mgml = c * 10, ml = d / mgml;
-      $('#sr', el).innerHTML = isFinite(ml) && mgml > 0 ? '<b>' + fmt(ml, 2) + ' ml</b><small>' + fmt(c, 2) + '% = ' + fmt(mgml, 2) + ' mg/ml; ' + fmt(d, 1) + ' mg ÷ ' + fmt(mgml, 2) + ' mg/ml = ' + fmt(ml, 2) + ' ml</small>' : '<small>Qiymatlarni kiriting</small>';
+      $('#sr', el).innerHTML = isFinite(ml) && c > 0 && d > 0 ? '<b>' + fmt(ml, 2) + ' ml</b><small>' + fmt(c, 2) + '% = ' + fmt(mgml, 2) + ' mg/ml; ' + fmt(d, 1) + ' mg ÷ ' + fmt(mgml, 2) + ' mg/ml = ' + fmt(ml, 2) + ' ml</small>' : '<small>Musbat qiymatlarni kiriting</small>';
       var v = num($('#iv', el).value), h = num($('#ih', el).value), f = num($('#if', el).value), min = h * 60, drops = v * f / min, mlh = v / h;
-      $('#ir', el).innerHTML = isFinite(drops) && min > 0 ? '<b>' + Math.round(drops) + ' tomçi/daq</b><small>' + fmt(v, 0) + ' ml × ' + f + ' ÷ ' + fmt(min, 0) + ' daq = ' + fmt(drops, 1) + ' tomçi/daq · tezlik ' + fmt(mlh, 1) + ' ml/soat</small>' : '<small>Qiymatlarni kiriting</small>';
+      $('#ir', el).innerHTML = isFinite(drops) && v > 0 && h > 0 ? '<b>' + Math.round(drops) + ' tomçi/daq</b><small>' + fmt(v, 0) + ' ml × ' + f + ' ÷ ' + fmt(min, 0) + ' daq = ' + fmt(drops, 1) + ' tomçi/daq · tezlik ' + fmt(mlh, 1) + ' ml/soat</small>' : '<small>Musbat qiymatlarni kiriting</small>';
     }
     $$('input,select', el).forEach(function (x) { x.oninput = calc; x.onchange = calc; });
     calc();
@@ -579,7 +584,7 @@
      LUG'AT
      ====================================================== */
   function renderGlossary() {
-    setTab('tools'); setBar({ title: 'Luğat' });
+    setTab('tools'); setBar({ back: '#/tools', title: 'Luğat' });
     view.innerHTML = '<div class="expanded"><h1>Luğat</h1><p id="gcount">Yuklanmoqda…</p></div><div id="gl"><div class="spinner"></div></div>';
     onScroll();
     loadAll().then(function () {
@@ -591,8 +596,12 @@
       });
       list.sort(uzCmp);
       function draw(q) {
-        q = uzNorm((q || '').trim());
-        var f = list.filter(function (g) { return !q || plain(g.t).toLowerCase().indexOf(q) >= 0 || plain(g.d).toLowerCase().indexOf(q) >= 0 || (g.l && plain(g.l).toLowerCase().indexOf(q) >= 0); });
+        var raw = (q || '').trim().toLowerCase(), norm = uzNorm(raw);
+        var f = list.filter(function (g) {
+          if (!raw) return true;
+          var hay = (plain(g.t) + ' ' + plain(g.d) + ' ' + (g.l ? plain(g.l) : '')).toLowerCase();
+          return hay.indexOf(raw) >= 0 || hay.indexOf(norm) >= 0;
+        });
         var out = '', L = '', buf = [];
         function flush() { if (buf.length) { out += '<div class="letter">' + esc(L) + '</div><div class="list">' + buf.join('') + '</div>'; buf = []; } }
         f.forEach(function (g) { var l = uzBare(g.t).charAt(0).toUpperCase(); if (l !== L) { flush(); L = l; } buf.push(termRow(g)); });
@@ -633,7 +642,7 @@
     $('#ab').onclick = aboutDlg;
     $('#rs').onclick = function () {
       openDlg('<h2>Natijalarni tozalaş</h2><p class="muted">Barça örganilgan mavzular va test natijalari öçiriladi. Bu amalni qaytarib bölmaydi.</p><div class="btn-row"><button class="btn tonal" data-close>Bekor qiliş</button><button class="btn" id="rsOk" style="background:var(--red)">Tozalaş</button></div>');
-      $('#rsOk').onclick = function () { put('read', {}); put('score', {}); put('final', null); closeDlg(); renderProfile(); };
+      $('#rsOk').onclick = function () { put('read', {}); put('score', {}); put('final', null); put('exams', []); put('wrongs', []); put('sim', {}); closeDlg(); renderProfile(); };
     };
   }
 
@@ -661,7 +670,7 @@
   /* SVG ni PNG rasm qilib yuklab oliş (CSS ranglari inline qilinadi) */
   function svgPng(svg, name) {
     var clone = svg.cloneNode(true), src = svg.querySelectorAll('*'), dst = clone.querySelectorAll('*');
-    var props = ['fill', 'stroke', 'stroke-width', 'font-size', 'font-weight', 'font-family', 'font-style', 'text-ançor', 'opacity', 'letter-spacing'];
+    var props = ['fill', 'stroke', 'stroke-width', 'font-size', 'font-weight', 'font-family', 'font-style', 'text-anchor', 'opacity', 'letter-spacing'];
     for (var i = 0; i < src.length; i++) {
       var cs = getComputedStyle(src[i]);
       for (var k = 0; k < props.length; k++) dst[i].style.setProperty(props[k], cs.getPropertyValue(props[k]));

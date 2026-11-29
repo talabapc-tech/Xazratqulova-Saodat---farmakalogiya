@@ -5,7 +5,7 @@ window.PSX_INIT = function (A) {
   var P = A.P, M = A.M, view = A.view, $ = A.$, $$ = A.$$, esc = A.esc, rich = A.rich, plain = A.plain, ic = A.ic;
   var get = A.get, put = A.put, shuffle = A.shuffle, num = A.num, fmt = A.fmt, pad = A.pad, TOPICS = A.TOPICS;
   var R = {}; window.PSX_ROUTES = R;
-  var GROUPS = P.drug_groups, V = '?v=8';
+  var GROUPS = P.drug_groups, V = '?v=9';
 
   /* ---------- Skriptlarni yuklaş (file:// da ham işlaydi) ---------- */
   var scripts = {};
@@ -61,7 +61,7 @@ window.PSX_INIT = function (A) {
       'assets/scenarios.js' + V, 'assets/drugs/d1.js' + V, 'assets/drugs/d2.js' + V];
     for (var i = 1; i <= 30; i++) { urls.push('assets/topics/f' + pad(i) + '.js' + V); urls.push('assets/posters/p' + pad(i) + '.js' + V); }
     var done = 0, lbl = $('.val', btn); btn.disabled = true;
-    caches.open('frm-v1').then(function (c) {
+    caches.open('frm-v2').then(function (c) {
       return urls.reduce(function (p, u) {
         return p.then(function () { return c.add(u).catch(function () {}).then(function () { done++; lbl.textContent = Math.round(done / urls.length * 100) + '%'; }); });
       }, Promise.resolve());
@@ -87,11 +87,12 @@ window.PSX_INIT = function (A) {
         return cnt[i] ? '<button class="chip" data-g="' + i + '" aria-pressed="false">' + esc(g.s) + ' · ' + cnt[i] + '</button>' : '';
       }).join('');
       function draw() {
-        var q = A.uzNorm(st.q.trim());
+        var raw = st.q.trim().toLowerCase(), q = A.uzNorm(raw);
         var f = sorted.filter(function (d) {
           if (st.g >= 0 && d.gi !== st.g) return false;
-          if (!q) return true;
-          return (plain(d.n) + ' ' + d.l + ' ' + d.i.join(' ') + ' ' + GROUPS[d.gi].s).toLowerCase().indexOf(q) >= 0;
+          if (!raw) return true;
+          var hay = (plain(d.n) + ' ' + d.l + ' ' + d.i.join(' ') + ' ' + GROUPS[d.gi].s + ' ' + GROUPS[d.gi].n).toLowerCase();
+          return hay.indexOf(raw) >= 0 || hay.indexOf(q) >= 0;
         });
         $('#dcount').textContent = f.length + ' ta dori';
         $('#dlist', el).innerHTML = f.length ? '<div class="list">' + f.map(function (d) {
@@ -132,8 +133,12 @@ window.PSX_INIT = function (A) {
     { k: 'sup', n: 'Şam', lat: 'Supp.', mode: 'dtd', hint: 'masalan: 0,1' }
   ];
   function genitive(l) {
-    l = (l || '').trim();
-    if (!l || /\s/.test(l)) return l;
+    l = (l || '').replace(/\s*\([^)]*\)/g, '').trim();
+    if (!l) return '';
+    if (/^Solutio\b/i.test(l) || /^Tinctura\b/i.test(l)) return l;
+    if (/^Acidum\s+\w+um$/i.test(l)) return l.replace(/^Acidum\s+/i, 'Acidi ').replace(/um$/i, 'i');
+    if (/\w+um\s+natrium$/i.test(l)) return l.replace(/um\s+natrium$/i, 'i natrii');
+    if (/\s/.test(l)) return l;
     if (/um$/i.test(l)) return l.replace(/um$/i, 'i');
     if (/us$/i.test(l)) return l.replace(/us$/i, 'i');
     if (/a$/i.test(l)) return l.replace(/a$/i, 'ae');
@@ -154,7 +159,7 @@ window.PSX_INIT = function (A) {
         '<div class="field"><label>Dori şakli</label><select id="rf">' + FORMS.map(function (f, i) { return '<option value="' + i + '">' + esc(f.n) + '</option>'; }).join('') + '</select></div>' +
         '<div class="grid2"><div class="field"><label id="rsl">Doza</label><input id="rs" value="0,5"></div><div class="field" id="rnw"><label>Soni (N)</label><input id="rn" inputmode="numeric" value="10"></div></div>' +
         '<div class="field"><label>Signatura (bemorga qöllaş usuli)</label><textarea id="rx" placeholder="Masalan: 1 tabletkadan kuniga 3 mahal, ovqatdan keyin"></textarea></div>' +
-        '<div class="btn-row"><button class="btn" id="rçk">Tekşiriş</button></div><div class="btn-row"><button class="btn tonal" id="rprint">' + ic('print') + 'Çop etiş</button><button class="btn gray" id="rclr">Tozalaş</button></div></div><div id="rres"></div>';
+        '<div class="btn-row"><button class="btn" id="rchk">Tekşiriş</button></div><div class="btn-row"><button class="btn tonal" id="rprint">' + ic('print') + 'Çop etiş</button><button class="btn gray" id="rclr">Tozalaş</button></div></div><div id="rres"></div>';
       var last = null;
       function sync() {
         var f = FORMS[+$('#rf', el).value];
@@ -188,7 +193,7 @@ window.PSX_INIT = function (A) {
           '<p class="muted" style="font-size:12.5px;margin:10px 0 0">Lotinça genitiv qoidasi taxminiy (-um → -i, -a → -ae, -us → -i). Köp sözli nomlarni qölda tekşiring.</p></div>';
         $('#rres', el).scrollIntoView && $('#rres', el).scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-      $('#rçk', el).onclick = check;
+      $('#rchk', el).onclick = check;
       $('#rprint', el).onclick = function () {
         if (!last) check();
         A.printHtml('<div class="blank"><h4>' + esc(M.org) + '</h4><h3>RETSEPT</h3>' +
@@ -271,8 +276,8 @@ window.PSX_INIT = function (A) {
       fields: [{ id: 'iv', label: 'Eritma hajmi, ml', v: '400' }, { id: 'dr', label: 'Tezlik, tomçi/daq', v: '40' }, { id: 'st', label: 'Infuziya tizimi', opts: [[20, 'Makro: 20 tomçi = 1 ml'], [60, 'Mikro: 60 tomçi = 1 ml']] }],
       compute: function (v) {
         if (!ok(v.iv) || !ok(v.dr)) return '';
-        var min = v.iv * v.st / v.dr;
-        return '<b>' + Math.floor(min / 60) + ' soat ' + Math.round(min % 60) + ' daqiqa</b><small>t = V × ' + v.st + ' ÷ tomçi/daq = ' + fmt(v.iv, 0) + ' × ' + v.st + ' ÷ ' + fmt(v.dr, 0) + ' = ' + fmt(min, 0) + ' daqiqa</small>';
+        var min = v.iv * v.st / v.dr, tot = Math.round(min);
+        return '<b>' + Math.floor(tot / 60) + ' soat ' + (tot % 60) + ' daqiqa</b><small>t = V × ' + v.st + ' ÷ tomçi/daq = ' + fmt(v.iv, 0) + ' × ' + v.st + ' ÷ ' + fmt(v.dr, 0) + ' = ' + fmt(min, 0) + ' daqiqa</small>';
       }
     });
   };
@@ -330,8 +335,9 @@ window.PSX_INIT = function (A) {
   /* ======================================================
      DORILAR O'YINI
      ====================================================== */
-  R.game = function () {
-    A.setTab('tools'); A.setBar({ back: '#/tools', title: 'Dorilar öyini' });
+  R.game = function (args) {
+    var mode = args && args[0];
+    A.setTab('tools'); A.setBar({ back: mode ? '#/game' : '#/tools', title: 'Dorilar öyini' });
     view.innerHTML = head('Dorilar öyini', '10 ta savol, tanlang') + '<div id="gm"><div class="spinner"></div></div>';
     A.onScroll();
     loadDrugs().then(function (all) {
@@ -340,18 +346,17 @@ window.PSX_INIT = function (A) {
       function menu() {
         A.setBar({ back: '#/tools', title: 'Dorilar öyini' });
         el.innerHTML = '<div class="list">' + [['grp', 'Dori → guruh', 'Dori qaysi guruhga kiradi?', 'blue'], ['lat', 'Lotinça nom ↔ dori', 'Retsept uçun lotinça nomlarni örganing', 'purple'], ['odd', 'Ortiqçasini toping', 'Qaysi dori boşqa guruhga mansub?', 'orange']].map(function (x) {
-          return '<button class="row c-' + x[3] + '" data-m="' + x[0] + '"><div class="ico">' + ic('play') + '</div><div class="grow"><div class="t">' + x[1] + '</div><div class="s">' + x[2] + '</div></div>' + ic('chev', 'chev') + '</button>';
+          return '<a class="row c-' + x[3] + '" href="#/game/' + x[0] + '"><div class="ico">' + ic('play') + '</div><div class="grow"><div class="t">' + x[1] + '</div><div class="s">' + x[2] + '</div></div>' + ic('chev', 'chev') + '</a>';
         }).join('') + '</div>';
-        $$('[data-m]', el).forEach(function (b) { b.onclick = function () { play(b.getAttribute('data-m')); }; });
       }
-      function mk(mode) {
+      function mk(m) {
         var qs = [];
-        if (mode === 'grp') {
+        if (m === 'grp') {
           shuffle(all).slice(0, 10).forEach(function (d) {
             var o = shuffle([d.gi].concat(shuffle(GROUPS.map(function (_, i) { return i; }).filter(function (i) { return i !== d.gi; })).slice(0, 3)));
             qs.push({ q: '<span class="lat">' + esc(d.l) + '</span> (' + esc(d.n) + ') qaysi guruhga kiradi?', o: o.map(function (i) { return GROUPS[i].n; }), a: o.indexOf(d.gi) });
           });
-        } else if (mode === 'lat') {
+        } else if (m === 'lat') {
           shuffle(all).slice(0, 10).forEach(function (d, i) {
             var oth = shuffle(all.filter(function (x) { return x !== d; })).slice(0, 3);
             if (i % 2 === 0) { var o = shuffle([d].concat(oth)); qs.push({ q: 'Retseptda <span class="lat">' + esc(d.l) + '</span> qaysi dori?', o: o.map(function (x) { return x.n; }), a: o.indexOf(d) }); }
@@ -367,30 +372,27 @@ window.PSX_INIT = function (A) {
         }
         return qs;
       }
-      function play(mode) {
+      if (mode === 'grp' || mode === 'lat' || mode === 'odd') {
         A.setBar({ back: '#/game', title: 'Dorilar öyini' });
         A.runQuiz(el, function () { return mk(mode); }, function () {});
+      } else {
+        menu();
       }
-      menu();
     });
   };
 
   /* ======================================================
      IMTIHON REJIMI
      ====================================================== */
-  R.exam = function () {
-    A.setTab('tests'); A.setBar({ back: '#/tests', title: 'Imtihon' });
-    var hist = get('exams', []), wr = get('wrongs', []);
-    view.innerHTML = head('Imtihon', '30 savol · 40 daqiqa') +
-      '<div class="card c-green">' + A.cardH('clock', 'Imtihon qoidalari') + '<ul><li>Har mavzudan 1 tadan, jami 30 ta savol.</li><li>Vaqt 40 daqiqa. Vaqt tugasa, imtihon özi topşiriladi.</li><li>Javobni özgartiriş va savollar orasida yuriş mumkin.</li><li>Natija: baho (5/4/3/2) va bölimlar böyiça.</li></ul><div class="btn-row"><button class="btn green" id="exGo">Imtihonni boşlaş</button></div></div>' +
-      (wr.length ? '<div class="card c-red">' + A.cardH('alert', 'Xatolar ustida işlaş') + '<p class="muted">Oldingi imtihonlarda xato qilingan ' + wr.length + ' ta savol saqlangan. Töğri javob bergan savollaringiz röyxatdan öçadi.</p><div class="btn-row"><button class="btn tonal" id="exWr">Xatolarni takrorlaş</button></div></div>' : '') +
-      (hist.length ? '<div class="sub-h">Oxirgi natijalar</div><div class="list">' + hist.map(function (h) {
-        var g = A.grade(h.p);
-        return '<div class="row noicon c-' + g[1] + '" style="cursor:default"><div class="gauge sm" style="--p:' + h.p + '"><div><b>' + h.p + '</b></div></div><div class="grow"><div class="t">Baho: ' + g[2] + ' (' + g[0] + ')</div><div class="s">' + dstamp(h.d) + ' · ' + h.r + ' / ' + h.n + '</div></div></div>';
-      }).join('') + '</div>' : '');
-    A.onScroll();
-    $('#exGo').onclick = function () {
+  R.exam = function (args) {
+    var sub = args && args[0];
+    A.setTab('tests');
+    if (sub === 'run') {
+      A.setBar({ back: '#/exam', title: 'Imtihon' });
+      view.innerHTML = head('Imtihon', 'Yuklanmoqda…') + '<div id="exb"><div class="spinner"></div></div>';
+      A.onScroll();
       A.loadAll().then(function () {
+        if (!$('#exb')) return;
         var qs = [];
         TOPICS.forEach(function (t, i) {
           var d = window.PSX_T && window.PSX_T[t.id]; if (!d || !d.tests || !d.tests.length) return;
@@ -399,9 +401,10 @@ window.PSX_INIT = function (A) {
         });
         if (qs.length) runExam(qs);
       });
-    };
-    var wb = $('#exWr');
-    if (wb) wb.onclick = function () {
+      return;
+    }
+    if (sub === 'wrongs') {
+      A.setBar({ back: '#/exam', title: 'Xatolar' });
       view.innerHTML = head('Xatolar', 'Takrorlaş') + '<div id="wq"></div>';
       A.onScroll();
       A.runQuiz($('#wq'), function () { return A.prepQs(get('wrongs', [])); }, function (p, wrong, qs) {
@@ -409,7 +412,18 @@ window.PSX_INIT = function (A) {
         wrong.forEach(function (x) { bad[x.q] = 1; });
         put('wrongs', get('wrongs', []).filter(function (w) { return asked.indexOf(w.q) < 0 || bad[w.q]; }));
       });
-    };
+      return;
+    }
+    A.setBar({ back: '#/tests', title: 'Imtihon' });
+    var hist = get('exams', []), wr = get('wrongs', []);
+    view.innerHTML = head('Imtihon', '30 savol · 40 daqiqa') +
+      '<div class="card c-green">' + A.cardH('clock', 'Imtihon qoidalari') + '<ul><li>Har mavzudan 1 tadan, jami 30 ta savol.</li><li>Vaqt 40 daqiqa. Vaqt tugasa, imtihon özi topşiriladi.</li><li>Javobni özgartiriş va savollar orasida yuriş mumkin.</li><li>Natija: baho (5/4/3/2) va bölimlar böyiça.</li></ul><div class="btn-row"><a class="btn green" href="#/exam/run">Imtihonni boşlaş</a></div></div>' +
+      (wr.length ? '<div class="card c-red">' + A.cardH('alert', 'Xatolar ustida işlaş') + '<p class="muted">Oldingi imtihonlarda xato qilingan ' + wr.length + ' ta savol saqlangan. Töğri javob bergan savollaringiz röyxatdan öçadi.</p><div class="btn-row"><a class="btn tonal" href="#/exam/wrongs">Xatolarni takrorlaş</a></div></div>' : '') +
+      (hist.length ? '<div class="sub-h">Oxirgi natijalar</div><div class="list">' + hist.map(function (h) {
+        var g = A.grade(h.p);
+        return '<div class="row noicon c-' + g[1] + '" style="cursor:default"><div class="gauge sm" style="--p:' + h.p + '"><div><b>' + h.p + '</b></div></div><div class="grow"><div class="t">Baho: ' + g[2] + ' (' + g[0] + ')</div><div class="s">' + dstamp(h.d) + ' · ' + h.r + ' / ' + h.n + '</div></div></div>';
+      }).join('') + '</div>' : '');
+    A.onScroll();
   };
   function runExam(qs) {
     A.setBar({ back: '#/exam', title: 'Imtihon' });

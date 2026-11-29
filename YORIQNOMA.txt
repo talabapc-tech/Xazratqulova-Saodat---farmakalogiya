@@ -16,7 +16,7 @@ telefonga ilova sifatida o'rnatiladi.
 
 PASTKI PANEL
 - Mavzular: 30 mavzu, KMR'dagi 5 ta o'qitish natijasi bo'yicha.
-- Dorilar: 105 ta dori kartochkasi (guruhlar va qidiruv).
+- Dorilar: 104 ta dori kartochkasi (guruhlar va qidiruv).
 - Testlar: mavzu testlari, yakuniy test (30 savol), imtihon rejimi.
 - Asboblar: retsept simulyatori, kalkulyatorlar, vaziyatli simulyator, dorilar o'yini,
   imtihon, chop etiladigan blanklar, lug'at.

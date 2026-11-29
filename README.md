@@ -9,7 +9,7 @@
 ## Imkoniyatlar
 - **30 mavzu** (KMR bo'yicha): ma'ruza, plakat, sxema, test, lug'at, savollar, mashq, baholash mezonlari
 - **30 ta plakat** (vektor infografika): kattalashtirish, PNG yuklab olish, chop etish
-- **Dorilar ma'lumotnomasi**: 105 ta dori kartochkasi, guruhlar bo'yicha va qidiruv bilan
+- **Dorilar ma'lumotnomasi**: 104 ta dori kartochkasi, guruhlar bo'yicha va qidiruv bilan
 - **Retsept simulyatori**: retsept yoziladi va tekshiriladi
 - **Kalkulyatorlar**: doza, bolalar dozasi, insulin, suyultirish, % eritma, infuziya
 - **Vaziyatli simulyator**: 6 ta tarmoqlanuvchi klinik stsenariy
