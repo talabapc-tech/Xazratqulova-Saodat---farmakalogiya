@@ -5,7 +5,7 @@ window.PSX_INIT = function (A) {
   var P = A.P, M = A.M, view = A.view, $ = A.$, $$ = A.$$, esc = A.esc, rich = A.rich, plain = A.plain, ic = A.ic;
   var get = A.get, put = A.put, shuffle = A.shuffle, num = A.num, fmt = A.fmt, pad = A.pad, TOPICS = A.TOPICS;
   var R = {}; window.PSX_ROUTES = R;
-  var GROUPS = P.drug_groups, V = '?v=11';
+  var GROUPS = P.drug_groups, V = '?v=12';
 
   /* ---------- Skriptlarni yuklaş (file:// da ham işlaydi) ---------- */
   var scripts = {};
@@ -47,7 +47,7 @@ window.PSX_INIT = function (A) {
       ['#/glossary', 'abc', 'Luğat', 'Atamalar va kartoçkalar', 'purple']
     ];
     view.innerHTML = head('Asboblar', 'Amaliy maşğulotlar uçun vositalar') +
-      '<div class="list">' + items.map(function (x) {
+      '<div class="list tools-grid">' + items.map(function (x) {
         return '<a class="row c-' + x[4] + '" href="' + x[0] + '"><div class="ico">' + ic(x[1]) + '</div><div class="grow"><div class="t">' + x[2] + '</div><div class="s">' + x[3] + '</div></div>' + ic('chev', 'chev') + '</a>';
       }).join('') + '</div>' +
       ('caches' in window && /^https?:$/.test(location.protocol) ? '<div class="list"><button class="row c-green" id="offl"><div class="ico">' + ic('download') + '</div><div class="grow"><div class="t">Internetsiz işlaş uçun yuklab oliş</div><div class="s">Barça mavzu, plakat va dorilar qurilmaga saqlanadi</div></div><span class="val"></span></button></div>' : '') +
@@ -61,7 +61,7 @@ window.PSX_INIT = function (A) {
       'assets/scenarios.js' + V, 'assets/drugs/d1.js' + V, 'assets/drugs/d2.js' + V];
     for (var i = 1; i <= 30; i++) { urls.push('assets/topics/f' + pad(i) + '.js' + V); urls.push('assets/posters/p' + pad(i) + '.js' + V); }
     var done = 0, lbl = $('.val', btn); btn.disabled = true;
-    caches.open('frm-v4').then(function (c) {
+    caches.open('frm-v5').then(function (c) {
       return urls.reduce(function (p, u) {
         return p.then(function () { return c.add(u).catch(function () {}).then(function () { done++; lbl.textContent = Math.round(done / urls.length * 100) + '%'; }); });
       }, Promise.resolve());
@@ -96,7 +96,7 @@ window.PSX_INIT = function (A) {
           return hay.indexOf(raw) >= 0 || hay.indexOf(q) >= 0;
         });
         $('#dcount').textContent = f.length + ' ta dori';
-        $('#dlist', el).innerHTML = f.length ? '<div class="list">' + f.map(function (d) {
+        $('#dlist', el).innerHTML = f.length ? '<div class="list drugs-grid">' + f.map(function (d) {
           var g = GROUPS[d.gi];
           return '<button class="row c-' + g.c + '" data-i="' + d.idx + '"><div class="ico">' + esc(plain(d.n).charAt(0)) + '</div><div class="grow"><div class="t">' + esc(d.n) + ' <span class="lat" style="font-weight:400;font-size:14px">' + esc(d.l) + '</span></div><div class="s">' + esc(g.s) + (d.sg ? ' · ' + esc(d.sg) : '') + '</div></div>' + ic('chev', 'chev') + '</button>';
         }).join('') + '</div>' : '<div class="empty">Heç narsa topilmadi.</div>';
@@ -295,7 +295,7 @@ window.PSX_INIT = function (A) {
       if (sc) return simPlay(sc);
       A.setBar({ back: '#/tools', title: 'Simulyator' });
       var best = get('sim', {});
-      view.innerHTML = head('Simulyator', 'Qaror qabul qiling, oqibatni köring') + '<div class="list">' + list.map(function (s) {
+      view.innerHTML = head('Simulyator', 'Qaror qabul qiling, oqibatni köring') + '<div class="list tools-grid">' + list.map(function (s) {
         var b = best[s.id];
         return '<a class="row c-' + (b ? RES[b][1] : 'blue') + '" href="#/sim/' + s.id + '"><div class="ico">' + ic('alert') + '</div><div class="grow"><div class="t">' + esc(s.title) + '</div><div class="s"><span class="badge">' + esc(s.level) + '</span>' + (b ? 'Eng yaxşi: ' + RES[b][0] : 'Hali öynalmagan') + '</div></div>' + ic('chev', 'chev') + '</a>';
       }).join('') + '</div><p class="muted" style="font-size:13px;margin:0 8px">Stsenariylar öquv maqsadida; amalda har doim şifokor körsatmasi va muassasa protokoli asosida iş tutiladi.</p>';
@@ -517,7 +517,7 @@ window.PSX_INIT = function (A) {
     var b = BLANKS[args[0]];
     if (!b) {
       A.setBar({ back: '#/tools', title: 'Blanklar' });
-      view.innerHTML = head('Blanklar', 'Çop etib işlatiladigan şakllar') + '<div class="list">' + Object.keys(BLANKS).map(function (k) {
+      view.innerHTML = head('Blanklar', 'Çop etib işlatiladigan şakllar') + '<div class="list tools-grid">' + Object.keys(BLANKS).map(function (k) {
         return '<a class="row c-blue" href="#/blank/' + k + '"><div class="ico">' + ic('print') + '</div><div class="grow"><div class="t">' + BLANKS[k].t + '</div><div class="s">' + BLANKS[k].d + '</div></div>' + ic('chev', 'chev') + '</a>';
       }).join('') + '</div><p class="muted" style="font-size:13px;margin:0 8px">“Çop etiş” tugmasidan söng printer örniga “PDF sifatida saqlaş” ni tanlab, PDF fayl oliş mumkin.</p>';
       A.onScroll(); return;

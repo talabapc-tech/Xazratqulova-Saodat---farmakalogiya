@@ -41,7 +41,7 @@
     if (loading[id]) return loading[id];
     loading[id] = new Promise(function (res) {
       var s = document.createElement('script');
-      s.src = 'assets/topics/' + id + '.js?v=11';
+      s.src = 'assets/topics/' + id + '.js?v=12';
       s.onload = function () { res(window.PSX_T[id] || null); };
       s.onerror = function () { delete loading[id]; res(null); };
       document.head.appendChild(s);
@@ -112,11 +112,11 @@
     } finally { alphaBusy = false; }
   }
   /* Statik tugma va menyu yozuvlarining asl (yangi alifbo) qiymatini saqlab qoliş */
-  $$('#bnav a span').forEach(function (el) { el.setAttribute('data-uz', el.textContent); });
+  $$('#bnav a span, [data-uz-t]').forEach(function (el) { el.setAttribute('data-uz', el.textContent); });
   $$('#viewer button[aria-label], #tbBack').forEach(function (el) { el.setAttribute('data-uz-al', el.getAttribute('aria-label') || ''); });
   function syncStaticAlpha() {
     var old = get('alpha', 'new') === 'old';
-    $$('#bnav a span').forEach(function (el) { var orig = el.getAttribute('data-uz'); if (orig != null) el.textContent = old ? toOldUz(orig) : orig; });
+    $$('#bnav a span, [data-uz-t]').forEach(function (el) { var orig = el.getAttribute('data-uz'); if (orig != null) el.textContent = old ? toOldUz(orig) : orig; });
     $$('#viewer button[aria-label], #tbBack').forEach(function (el) { var orig = el.getAttribute('data-uz-al'); if (orig) el.setAttribute('aria-label', old ? toOldUz(orig) : orig); });
   }
   if (typeof MutationObserver !== 'undefined') {
@@ -173,12 +173,14 @@
     var readN = TOPICS.filter(isRead).length, pct = Math.round(readN / TOPICS.length * 100);
     var next = TOPICS.filter(function (t) { return !isRead(t); })[0];
     var html = '<div class="expanded center"><h1>' + esc(M.short) + '</h1><p>va retseptura asoslari · ' + TOPICS.length + ' mavzu</p></div>';
+    html += '<div class="home-top">';
     html += '<div class="card profile" id="about" role="button" tabindex="0"><div class="avatar">XS</div><div class="grow"><b>' + esc(M.author) + '</b><div class="muted" style="font-size:14px">' + esc(M.org) + '</div></div>' + ic('info', 'chev') + '</div>';
+    html += '<div class="list home-prog"><a class="row" href="#/t/' + (next ? next.n : 1) + '"><div class="gauge sm c-green" style="--p:' + pct + '"><div><b>' + pct + '%</b></div></div><div class="grow"><div class="t">' + readN + ' / ' + TOPICS.length + ' mavzu örganildi</div><div class="s">' + (next ? 'Davom ettiriş: ' + next.n + '-mavzu' : 'Barça mavzular örganildi') + '</div></div>' + ic('chev', 'chev') + '</a></div>';
+    html += '</div>';
     html += '<div class="stats">' + stat(M.hours.jami, 'Jami soat') + stat(M.hours.nazariy, 'Nazariy', 'c-blue') + stat(M.hours.amaliy, 'Amaliy', 'c-orange') + stat(M.hours.mustaqil, 'Mustaqil', 'c-green') + '</div>';
-    html += '<div class="list"><a class="row" href="#/t/' + (next ? next.n : 1) + '"><div class="gauge sm c-green" style="--p:' + pct + '"><div><b>' + pct + '%</b></div></div><div class="grow"><div class="t">' + readN + ' / ' + TOPICS.length + ' mavzu örganildi</div><div class="s">' + (next ? 'Davom ettiriş: ' + next.n + '-mavzu' : 'Barça mavzular örganildi') + '</div></div>' + ic('chev', 'chev') + '</a></div>';
     P.sections.forEach(function (s) {
       var ts = TOPICS.filter(function (t) { return t.sec === s; });
-      html += '<div class="list c-' + s.color + '"><div class="list-h"><span class="num">' + s.n + '</span><b>' + esc(s.title) + '</b></div>' + ts.map(topicRow).join('') + '</div>';
+      html += '<div class="list home-sec c-' + s.color + '"><div class="list-h"><span class="num">' + s.n + '</span><b>' + esc(s.title) + '</b></div><div class="sec-grid">' + ts.map(topicRow).join('') + '</div></div>';
     });
     html += '<div class="footer">' + esc(M.spec_code) + ' – ' + esc(M.spec_name) + ' · ' + esc(M.qualification) + '<br>' + esc(M.org) + ', ' + esc(M.region) + '<br>' + esc(M.year) + '</div>';
     view.innerHTML = html;
@@ -246,7 +248,7 @@
     if (window.PSX_P[id]) return Promise.resolve(window.PSX_P[id]);
     return new Promise(function (res) {
       var s = document.createElement('script');
-      s.src = 'assets/posters/p' + pad(n) + '.js?v=11';
+      s.src = 'assets/posters/p' + pad(n) + '.js?v=12';
       s.onload = function () { res(window.PSX_P[id] || null); };
       s.onerror = function () { res(null); };
       document.head.appendChild(s);
@@ -262,16 +264,16 @@
   }
 
   function tabLecture(el, t, d) {
-    var h = '<div class="card">' + cardH('star', 'Maşğulot maqsadi') + '<p>' + rich(d.goal) + '</p></div>';
+    var h = '<div class="lec-meta"><div class="card">' + cardH('star', 'Maşğulot maqsadi') + '<p>' + rich(d.goal) + '</p></div>';
     if (d.plan) h += '<div class="card">' + cardH('doc', 'Maʼruza rejasi') + '<ol>' + d.plan.map(function (p) { return '<li>' + rich(p) + '</li>'; }).join('') + '</ol></div>';
     if (d.know) h += '<div class="card">' + cardH('check', 'Öquvçi bilişi kerak') + '<ul>' + d.know.map(function (p) { return '<li>' + rich(p) + '</li>'; }).join('') + '</ul></div>';
     if (d.keywords) h += '<div class="card">' + cardH('abc', 'Kalit sözlar') + '<div class="tags">' + d.keywords.map(function (k) { return '<span class="tag">' + rich(k) + '</span>'; }).join('') + '</div></div>';
+    h += '</div><div class="lec-body">';
     (d.lecture || []).forEach(function (s) { h += '<article class="lec"><h2>' + rich(s.h) + '</h2>' + s.html + '</article>'; });
     if (d.selfwork) h += '<div class="card c-green">' + cardH('person', 'Mustaqil iş') + '<p>' + rich(d.selfwork) + '</p></div>';
     var done = isRead(t);
-    h += '<div class="btn-row"><button class="btn ' + (done ? 'gray' : 'green') + '" id="readBtn">' + (done ? '✓ Örganilgan (bekor qiliş)' : 'Öqib çiqdim') + '</button></div>';
-    h += '<div class="btn-row"><button class="btn tonal" id="toTest">Bilimni sinaş: test</button></div>';
-    h += '<div class="card c-blue" style="margin-top:14px">' + cardH('download', 'Yuklab oliş') + '<p class="muted" style="font-size:14px">Maʼruza va taqdimotni qurilmaga saqlang, darsda işlating.</p><div class="btn-row"><a class="btn tonal" href="assets/docs/' + t.id + '.docx" download>Word: maʼruza</a><a class="btn tonal" href="assets/docs/' + t.id + '.pptx" download>PowerPoint</a></div></div>';
+    h += '<div class="lec-acts"><div class="btn-row"><button class="btn ' + (done ? 'gray' : 'green') + '" id="readBtn">' + (done ? '✓ Örganilgan (bekor qiliş)' : 'Öqib çiqdim') + '</button><button class="btn tonal" id="toTest">Bilimni sinaş: test</button></div></div>';
+    h += '<div class="card c-blue" style="margin-top:14px">' + cardH('download', 'Yuklab oliş') + '<p class="muted" style="font-size:14px">Maʼruza va taqdimotni qurilmaga saqlang, darsda işlating.</p><div class="btn-row"><a class="btn tonal" href="assets/docs/' + t.id + '.docx" download>Word: maʼruza</a><a class="btn tonal" href="assets/docs/' + t.id + '.pptx" download>PowerPoint</a></div></div></div>';
     el.innerHTML = h;
     $('#readBtn').onclick = function () { setRead(t, !isRead(t)); tabLecture(el, t, d); };
     $('#toTest').onclick = function () { $('.chip[data-tab="test"]').click(); };
@@ -641,14 +643,16 @@
     setTab('tests'); setBar({ title: 'Testlar' });
     var fb = get('final', null);
     view.innerHTML = '<div class="expanded"><h1>Testlar</h1><p>Mavzular böyiça va yakuniy test</p></div>' +
+      '<div class="desk-grid2">' +
       '<div class="card c-blue">' + cardH('shuffle', 'Yakuniy test') + '<p class="muted">Barça 30 mavzudan tasodifiy 30 ta savol.' + (fb != null ? ' Eng yaxşi natija: <b style="color:var(--text)">' + fb + '%</b>' : '') + '</p><div class="btn-row"><a class="btn" href="#/final">Boşlaş</a></div></div>' +
       '<div class="card c-green">' + cardH('clock', 'Imtihon rejimi') + '<p class="muted">30 ta savol (har mavzudan 1 ta), 40 daqiqa. Natija baho va bölimlar böyiça körsatiladi, xatolar saqlanadi.</p><div class="btn-row"><a class="btn green" href="#/exam">Imtihonga ötiş</a></div></div>' +
+      '</div>' +
       P.sections.map(function (s) {
-        return '<div class="list c-' + s.color + '"><div class="list-h"><span class="num">' + s.n + '</span><b>' + esc(s.title) + '</b></div>' + TOPICS.filter(function (t) { return t.sec === s; }).map(function (t) {
+        return '<div class="list home-sec c-' + s.color + '"><div class="list-h"><span class="num">' + s.n + '</span><b>' + esc(s.title) + '</b></div><div class="sec-grid">' + TOPICS.filter(function (t) { return t.sec === s; }).map(function (t) {
           var sc = getScore(t);
           return '<a class="row c-' + t.color + '" href="#/t/' + t.n + '/test"><div class="ico">' + t.n + '</div><div class="grow"><div class="t">' + esc(t.title) + '</div></div>' +
             (sc != null ? '<div class="gauge sm c-' + grade(sc)[1] + '" style="--p:' + sc + '"><div><b>' + sc + '</b></div></div>' : '<span class="val">—</span>') + '</a>';
-        }).join('') + '</div>';
+        }).join('') + '</div></div>';
       }).join('');
     onScroll();
   }
@@ -736,6 +740,7 @@
     var exW = get('exWrong', true), exR = get('exRight', false);
     var canOff = 'caches' in window && /^https?:$/.test(location.protocol);
     view.innerHTML = '<div class="expanded"><h1>Sozlamalar</h1><p>Alifbo, köriniş va öqiş qulayliklari</p></div>' +
+      '<div class="settings-grid"><div>' +
       '<div class="sub-h">Alifbo (yozuv tizimi)</div><div class="list">' +
       radioRow('data-al', 'new', 'Yangi özbek lotin alifbosi', 'Standart · <span data-no-conv>ş, ç, ö, ğ</span>', al === 'new') +
       radioRow('data-al', 'old', 'Anʼanaviy (eski) lotin alifbosi', 'Öqişga qulay muqobil · <span data-no-conv>sh, ch, oʻ, gʻ</span>', al === 'old') +
@@ -749,6 +754,7 @@
       [['sm', 'Kiçik', '13px'], ['md', 'Oddiy', '15px'], ['lg', 'Katta', '17px'], ['xl', 'Juda katta', '18px']].map(function (x) {
         return '<button data-fs="' + x[0] + '" class="' + (fs === x[0] ? 'on' : '') + '" style="font-size:' + x[2] + '">' + x[1] + '</button>';
       }).join('') + '</div></div>' +
+      '</div><div>' +
       '<div class="sub-h">Test sozlamalari</div><div class="list">' +
       switchRow('swExW', 'Xato javobda izoh körsatiş', 'Notöğri javob bosilganda töğri javob va qisqa izoh çiqadi', exW) +
       switchRow('swExR', 'Töğri javobda ham izoh körsatiş', 'Bilimni mustahkamlaş uçun har savoldan keyin izoh çiqadi', exR) +
@@ -760,7 +766,8 @@
       '<input type="file" id="stImpF" accept="application/json,.json" hidden>' +
       '<button class="row noicon" id="stRs"><div class="grow"><div class="t" style="color:var(--red)">Barça natijalarni tozalaş</div><div class="s">Örganilgan mavzular, test, imtihon va simulyator natijalari öçiriladi</div></div></button>' +
       '</div>' +
-      '<div class="sub-h">Ilova haqida</div><div class="list"><button class="row c-purple" id="stAb"><div class="ico">' + ic('info') + '</div><div class="grow"><div class="t">Resurs haqida</div><div class="s">' + esc(M.author) + ' · ' + esc(M.spec_code) + '</div></div>' + ic('chev', 'chev') + '</button></div>';
+      '<div class="sub-h">Ilova haqida</div><div class="list"><button class="row c-purple" id="stAb"><div class="ico">' + ic('info') + '</div><div class="grow"><div class="t">Resurs haqida</div><div class="s">' + esc(M.author) + ' · ' + esc(M.spec_code) + '</div></div>' + ic('chev', 'chev') + '</button></div>' +
+      '</div></div>';
     onScroll();
     $$('[data-al]', view).forEach(function (b) {
       b.onclick = function () {
