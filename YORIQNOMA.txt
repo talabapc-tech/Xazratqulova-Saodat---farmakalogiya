@@ -20,7 +20,9 @@ PASTKI PANEL
 - Testlar: mavzu testlari, yakuniy test (30 savol), imtihon rejimi.
 - Asboblar: retsept simulyatori, kalkulyatorlar, vaziyatli simulyator, dorilar o'yini,
   imtihon, chop etiladigan blanklar, lug'at.
-- Natijalar: o'rganilgan mavzular, test natijalari, ko'rinish (yorug'/qorong'i).
+- Natijalar: o'rganilgan mavzular va test natijalari.
+- Sozlamalar: yangi/eski alifboni almashtirish, ko'rinish (yorug'/qorong'i), matn o'lchami,
+  test izohlari, oflayn yuklab olish va natijalarni zaxiralash (JSON).
 
 MAVZU ICHIDA
 Ma'ruza, Plakat, Sxema, Test, Lug'at, Savollar, Mashq, Baholash bo'limlari.

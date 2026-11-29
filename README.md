@@ -15,6 +15,7 @@
 - **Vaziyatli simulyator**: 6 ta tarmoqlanuvchi klinik stsenariy
 - **Dorilar o'yini**, **imtihon rejimi** (30 savol, 40 daqiqa, baho, xatolar bilan ishlash), yakuniy test
 - **Chop etiladigan blanklar**: retsept, narkotik hisobi jurnali, FEFO jurnali, dori tayinlash varag'i
+- **Sozlamalar**: yangi (`ş, ç, ö, ğ` — standart) va an'anaviy (`sh, ch, oʻ, gʻ`) lotin alifbosini almashtirish, yorug'/qorong'i rejim, matn o'lchami, test izohlari, JSON zaxira/tiklash
 - Har mavzu uchun **Word (ma'ruza)** va **PowerPoint (taqdimot)** fayllari
 
 ## Ishga tushirish

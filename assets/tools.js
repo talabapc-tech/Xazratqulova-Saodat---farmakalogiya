@@ -5,7 +5,7 @@ window.PSX_INIT = function (A) {
   var P = A.P, M = A.M, view = A.view, $ = A.$, $$ = A.$$, esc = A.esc, rich = A.rich, plain = A.plain, ic = A.ic;
   var get = A.get, put = A.put, shuffle = A.shuffle, num = A.num, fmt = A.fmt, pad = A.pad, TOPICS = A.TOPICS;
   var R = {}; window.PSX_ROUTES = R;
-  var GROUPS = P.drug_groups, V = '?v=10';
+  var GROUPS = P.drug_groups, V = '?v=11';
 
   /* ---------- Skriptlarni yuklaş (file:// da ham işlaydi) ---------- */
   var scripts = {};
@@ -61,12 +61,13 @@ window.PSX_INIT = function (A) {
       'assets/scenarios.js' + V, 'assets/drugs/d1.js' + V, 'assets/drugs/d2.js' + V];
     for (var i = 1; i <= 30; i++) { urls.push('assets/topics/f' + pad(i) + '.js' + V); urls.push('assets/posters/p' + pad(i) + '.js' + V); }
     var done = 0, lbl = $('.val', btn); btn.disabled = true;
-    caches.open('frm-v3').then(function (c) {
+    caches.open('frm-v4').then(function (c) {
       return urls.reduce(function (p, u) {
         return p.then(function () { return c.add(u).catch(function () {}).then(function () { done++; lbl.textContent = Math.round(done / urls.length * 100) + '%'; }); });
       }, Promise.resolve());
     }).then(function () { lbl.textContent = '✓'; btn.disabled = false; $('.s', btn).textContent = 'Tayyor: endi internetsiz ham işlaydi'; });
   }
+  A.offlineAll = offlineAll;
 
   /* ======================================================
      DORILAR MAʼLUMOTNOMASI

@@ -28,7 +28,10 @@
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--font);letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--text);font:calc(16px * var(--fs,1))/1.5 var(--font);letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+:root[data-fs="sm"]{--fs:.92}
+:root[data-fs="lg"]{--fs:1.12}
+:root[data-fs="xl"]{--fs:1.24}
 a{color:var(--accent);text-decoration:none}
 button,input,select{font:inherit;color:inherit}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -218,6 +221,8 @@ svg .b5{fill:color-mix(in srgb,var(--red) 14%,var(--card));stroke:var(--red);str
 .explain{margin-top:12px;font-size:15px;padding:13px 16px;border-radius:16px;background:var(--accent-soft);line-height:1.45}
 .explain.bad{background:color-mix(in srgb,var(--red) 12%,var(--card));border-left:3px solid var(--red)}
 .explain.bad b{color:var(--red)}
+.explain.good{background:color-mix(in srgb,var(--green) 12%,var(--card));border-left:3px solid var(--green)}
+.explain.good b{color:var(--green)}
 .explain .ex-body{margin-top:6px;color:var(--text)}
 .match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .step{display:flex;gap:14px;padding:14px 4px;cursor:pointer;border-top:1px solid var(--div)}
@@ -267,7 +272,22 @@ svg .b5{fill:color-mix(in srgb,var(--red) 14%,var(--card));stroke:var(--red);str
   .expanded.long h1{font-size:23px}
   .q-text{font-size:18px}
   .grid2{grid-template-columns:1fr}
+  .bnav{padding:7px 2px calc(7px + var(--safe-b))}
+  .bnav a{font-size:10.5px;gap:2px}
+  .bnav a i{width:44px;height:30px}
+  .bnav a svg{width:21px;height:21px}
 }
+/* ---------- Sozlamalar (kalit / switch va segment) ---------- */
+.sw{position:relative;width:48px;height:28px;border-radius:999px;background:var(--fill2);flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .2s}
+.sw.on{background:var(--accent)}
+.sw.on::after{transform:translateX(20px)}
+.radio-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--text3);display:grid;place-items:center;flex:none}
+.radio-dot.on{border-color:var(--accent)}
+.radio-dot.on::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 14px 12px}
+.seg button{border:0;border-radius:14px;padding:10px 6px;background:var(--card2);color:var(--text);font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
 .footer{text-align:center;color:var(--text2);font-size:12px;margin:26px 0 0;line-height:1.55}
 .empty{text-align:center;color:var(--text2);padding:40px 16px}
 .spinner{width:30px;height:30px;border-radius:50%;border:3px solid var(--fill2);border-top-color:var(--accent);animation:spin .8s linear infinite;margin:40px auto}
