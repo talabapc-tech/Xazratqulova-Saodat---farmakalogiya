@@ -50,7 +50,9 @@ window.PSX_INIT = function (A) {
       '<div class="list tools-grid">' + items.map(function (x) {
         return '<a class="row c-' + x[4] + '" href="' + x[0] + '"><div class="ico">' + ic(x[1]) + '</div><div class="grow"><div class="t">' + x[2] + '</div><div class="s">' + x[3] + '</div></div>' + ic('chev', 'chev') + '</a>';
       }).join('') + '</div>' +
-      ('caches' in window && /^https?:$/.test(location.protocol) ? '<div class="list"><button class="row c-green" id="offl"><div class="ico">' + ic('download') + '</div><div class="grow"><div class="t">Internetsiz işlaş uçun yuklab oliş</div><div class="s">Barça mavzu, plakat va dorilar qurilmaga saqlanadi</div></div><span class="val"></span></button></div>' : '') +
+      ('caches' in window && /^https?:$/.test(location.protocol) ? '<div class="list" style="margin-top:14px">' +
+        '<a class="row c-blue" href="https://github.com/talabapc-tech/Xazratqulova-Saodat---farmakalogiya/archive/refs/heads/main.zip" target="_blank" rel="noopener"><div class="ico">' + ic('download') + '</div><div class="grow"><div class="t">Kompyuter uçun yuklab oliş (ZIP)</div><div class="s">Arxivni yeçib, index.html ni oçing — internetsiz işlaydi</div></div>' + ic('chev', 'chev') + '</a>' +
+        '<button class="row c-green" id="offl"><div class="ico">' + ic('download') + '</div><div class="grow"><div class="t">Brauzerga saqlaş (internetsiz işlaş)</div><div class="s">Barça mavzu, plakat va dorilar qurilmaga saqlanadi</div></div><span class="val"></span></button></div>' : '') +
       '<div class="footer">' + esc(M.title) + '<br>' + esc(M.author) + '</div>';
     A.onScroll();
     var ob = $('#offl'); if (ob) ob.onclick = function () { offlineAll(ob); };

@@ -759,7 +759,9 @@
       switchRow('swExW', 'Xato javobda izoh körsatiş', 'Notöğri javob bosilganda töğri javob va qisqa izoh çiqadi', exW) +
       switchRow('swExR', 'Töğri javobda ham izoh körsatiş', 'Bilimni mustahkamlaş uçun har savoldan keyin izoh çiqadi', exR) +
       '</div>' +
-      (canOff ? '<div class="sub-h">Oflayn işlaş</div><div class="list"><button class="row c-green" id="stOffl"><div class="ico">' + ic('download') + '</div><div class="grow"><div class="t">Internetsiz işlaş uçun yuklab oliş</div><div class="s">Barça mavzu, plakat va dorilar qurilmaga saqlanadi</div></div><span class="val"></span></button></div>' : '') +
+      (canOff ? '<div class="sub-h">Oflayn işlaş va yuklab oliş</div><div class="list">' +
+        '<a class="row c-blue" href="https://github.com/talabapc-tech/Xazratqulova-Saodat---farmakalogiya/archive/refs/heads/main.zip" target="_blank" rel="noopener"><div class="ico">' + ic('download') + '</div><div class="grow"><div class="t">Kompyuter uçun yuklab oliş (ZIP)</div><div class="s">Arxivni yeçib, index.html ni oçing — internetsiz işlaydi</div></div>' + ic('chev', 'chev') + '</a>' +
+        '<button class="row c-green" id="stOffl"><div class="ico">' + ic('download') + '</div><div class="grow"><div class="t">Brauzerga saqlaş (PWA)</div><div class="s">Barça mavzu, plakat va dorilar şu qurilmaga saqlanadi</div></div><span class="val"></span></button></div>' : '') +
       '<div class="sub-h">Maʼlumotlar va zaxira</div><div class="list">' +
       '<button class="row c-blue" id="stExp"><div class="ico">' + ic('download') + '</div><div class="grow"><div class="t">Natijalarni zaxiralaş (JSON)</div><div class="s">Örganilgan mavzular va test natijalarini faylga saqlaş</div></div>' + ic('chev', 'chev') + '</button>' +
       '<button class="row c-teal" id="stImp"><div class="ico">' + ic('flip') + '</div><div class="grow"><div class="t">Zaxiradan tiklaş</div><div class="s">Avval saqlangan JSON faylni yuklaş</div></div>' + ic('chev', 'chev') + '</button>' +
