@@ -5,7 +5,7 @@ window.PSX_INIT = function (A) {
   var P = A.P, M = A.M, view = A.view, $ = A.$, $$ = A.$$, esc = A.esc, rich = A.rich, plain = A.plain, ic = A.ic;
   var get = A.get, put = A.put, shuffle = A.shuffle, num = A.num, fmt = A.fmt, pad = A.pad, TOPICS = A.TOPICS;
   var R = {}; window.PSX_ROUTES = R;
-  var GROUPS = P.drug_groups, V = '?v=9';
+  var GROUPS = P.drug_groups, V = '?v=10';
 
   /* ---------- Skriptlarni yuklaş (file:// da ham işlaydi) ---------- */
   var scripts = {};
@@ -61,7 +61,7 @@ window.PSX_INIT = function (A) {
       'assets/scenarios.js' + V, 'assets/drugs/d1.js' + V, 'assets/drugs/d2.js' + V];
     for (var i = 1; i <= 30; i++) { urls.push('assets/topics/f' + pad(i) + '.js' + V); urls.push('assets/posters/p' + pad(i) + '.js' + V); }
     var done = 0, lbl = $('.val', btn); btn.disabled = true;
-    caches.open('frm-v2').then(function (c) {
+    caches.open('frm-v3').then(function (c) {
       return urls.reduce(function (p, u) {
         return p.then(function () { return c.add(u).catch(function () {}).then(function () { done++; lbl.textContent = Math.round(done / urls.length * 100) + '%'; }); });
       }, Promise.resolve());
@@ -354,20 +354,21 @@ window.PSX_INIT = function (A) {
         if (m === 'grp') {
           shuffle(all).slice(0, 10).forEach(function (d) {
             var o = shuffle([d.gi].concat(shuffle(GROUPS.map(function (_, i) { return i; }).filter(function (i) { return i !== d.gi; })).slice(0, 3)));
-            qs.push({ q: '<span class="lat">' + esc(d.l) + '</span> (' + esc(d.n) + ') qaysi guruhga kiradi?', o: o.map(function (i) { return GROUPS[i].n; }), a: o.indexOf(d.gi) });
+            qs.push({ q: '<span class="lat">' + esc(d.l) + '</span> (' + esc(d.n) + ') qaysi guruhga kiradi?', o: o.map(function (i) { return GROUPS[i].n; }), a: o.indexOf(d.gi), e: d.n + ' (' + d.l + ') — ' + GROUPS[d.gi].n + (d.sg ? ' (' + d.sg + ')' : '') + '.' });
           });
         } else if (m === 'lat') {
           shuffle(all).slice(0, 10).forEach(function (d, i) {
             var oth = shuffle(all.filter(function (x) { return x !== d; })).slice(0, 3);
-            if (i % 2 === 0) { var o = shuffle([d].concat(oth)); qs.push({ q: 'Retseptda <span class="lat">' + esc(d.l) + '</span> qaysi dori?', o: o.map(function (x) { return x.n; }), a: o.indexOf(d) }); }
-            else { var o2 = shuffle([d].concat(oth)); qs.push({ q: '“' + esc(d.n) + '” dorisining lotinça nomi qaysi?', o: o2.map(function (x) { return '<span class="lat">' + esc(x.l) + '</span>'; }), a: o2.indexOf(d) }); }
+            var exp = d.n + ' dorisining lotinça nomi — ' + d.l + ' (' + GROUPS[d.gi].s + ').';
+            if (i % 2 === 0) { var o = shuffle([d].concat(oth)); qs.push({ q: 'Retseptda <span class="lat">' + esc(d.l) + '</span> qaysi dori?', o: o.map(function (x) { return x.n; }), a: o.indexOf(d), e: exp }); }
+            else { var o2 = shuffle([d].concat(oth)); qs.push({ q: '“' + esc(d.n) + '” dorisining lotinça nomi qaysi?', o: o2.map(function (x) { return '<span class="lat">' + esc(x.l) + '</span>'; }), a: o2.indexOf(d), e: exp }); }
           });
         } else {
           var gs = shuffle(GROUPS.map(function (_, i) { return i; }).filter(function (i) { return all.filter(function (d) { return d.gi === i; }).length >= 3; }));
           for (var k = 0; k < 10; k++) {
             var gi = gs[k % gs.length], same = shuffle(all.filter(function (d) { return d.gi === gi; })).slice(0, 3);
             var odd = shuffle(all.filter(function (d) { return d.gi !== gi; }))[0], o3 = shuffle(same.concat([odd]));
-            qs.push({ q: 'Quyidagi dorilardan uçtasi bitta guruhga (“' + esc(GROUPS[gi].n) + '”) kiradi. Qaysi biri boşqa guruhga mansub?', o: o3.map(function (x) { return x.n; }), a: o3.indexOf(odd) });
+            qs.push({ q: 'Quyidagi dorilardan uçtasi bitta guruhga (“' + esc(GROUPS[gi].n) + '”) kiradi. Qaysi biri boşqa guruhga mansub?', o: o3.map(function (x) { return x.n; }), a: o3.indexOf(odd), e: odd.n + ' «' + GROUPS[odd.gi].n + '» guruhiga kiradi; qolgan uçtasi «' + GROUPS[gi].n + '» guruhidan.' });
           }
         }
         return qs;
@@ -397,7 +398,7 @@ window.PSX_INIT = function (A) {
         TOPICS.forEach(function (t, i) {
           var d = window.PSX_T && window.PSX_T[t.id]; if (!d || !d.tests || !d.tests.length) return;
           var q = d.tests[Math.floor(Math.random() * d.tests.length)], ord = shuffle(q.o.map(function (_, k) { return k; }));
-          qs.push({ q: q.q, o: ord.map(function (k) { return q.o[k]; }), a: ord.indexOf(q.a), t: i, sel: -1 });
+          qs.push({ q: q.q, o: ord.map(function (k) { return q.o[k]; }), a: ord.indexOf(q.a), e: q.e || '', t: i, sel: -1 });
         });
         if (qs.length) runExam(qs);
       });
@@ -463,7 +464,7 @@ window.PSX_INIT = function (A) {
       var wr = get('wrongs', []);
       qs.forEach(function (x) {
         if (x.sel === x.a) wr = wr.filter(function (w) { return w.q !== x.q; });
-        else if (!wr.some(function (w) { return w.q === x.q; })) wr.push({ q: x.q, o: x.o, a: x.a });
+        else if (!wr.some(function (w) { return w.q === x.q; })) wr.push({ q: x.q, o: x.o, a: x.a, e: x.e || '' });
       });
       put('wrongs', wr.slice(-100));
       A.setBar({ back: '#/exam', title: 'Natija' });
@@ -474,7 +475,7 @@ window.PSX_INIT = function (A) {
           return '<div class="sec-res c-' + s.color + '"><span class="ico" style="width:30px;height:30px;border-radius:50%;font-size:13px">' + s.n + '</span><div class="bar"><i style="width:' + pc + '%"></i></div><span style="min-width:62px;text-align:right;font-weight:700">' + r + ' / ' + it.length + '</span></div>';
         }).join('') + '</div>' +
         (wrongs.length ? '<div class="sub-h">Xatolar</div><div class="list">' + wrongs.map(function (x) {
-          return '<div class="row noicon" style="cursor:default"><div class="grow"><div class="t">' + rich(x.q) + '</div><div class="s" style="color:var(--red)">Sizniki: ' + (x.sel >= 0 ? rich(x.o[x.sel]) : 'javob berilmagan') + '</div><div class="s" style="color:var(--green)">✓ ' + rich(x.o[x.a]) + '</div></div></div>';
+          return '<div class="row noicon" style="cursor:default"><div class="grow"><div class="t">' + rich(x.q) + '</div><div class="s" style="color:var(--red)">Sizniki: ' + (x.sel >= 0 ? rich(x.o[x.sel]) : 'javob berilmagan') + '</div><div class="s" style="color:var(--green)">✓ ' + rich(x.o[x.a]) + '</div>' + (x.e ? '<div class="s" style="color:var(--text2);margin-top:4px">' + rich(x.e) + '</div>' : '') + '</div></div>';
         }).join('') + '</div>' : '') +
         '<div class="btn-row"><a class="btn" href="#/exam">Imtihon sahifasi</a></div>';
       window.scrollTo(0, 0);

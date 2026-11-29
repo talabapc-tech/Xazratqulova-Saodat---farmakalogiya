@@ -41,7 +41,7 @@
     if (loading[id]) return loading[id];
     loading[id] = new Promise(function (res) {
       var s = document.createElement('script');
-      s.src = 'assets/topics/' + id + '.js?v=9';
+      s.src = 'assets/topics/' + id + '.js?v=10';
       s.onload = function () { res(window.PSX_T[id] || null); };
       s.onerror = function () { delete loading[id]; res(null); };
       document.head.appendChild(s);
@@ -168,7 +168,7 @@
     if (window.PSX_P[id]) return Promise.resolve(window.PSX_P[id]);
     return new Promise(function (res) {
       var s = document.createElement('script');
-      s.src = 'assets/posters/p' + pad(n) + '.js?v=9';
+      s.src = 'assets/posters/p' + pad(n) + '.js?v=10';
       s.onload = function () { res(window.PSX_P[id] || null); };
       s.onerror = function () { res(null); };
       document.head.appendChild(s);
@@ -210,7 +210,7 @@
   function prepQs(list, limit) {
     return shuffle(list).slice(0, limit || list.length).map(function (q) {
       var order = shuffle(q.o.map(function (_, i) { return i; }));
-      return { q: q.q, o: order.map(function (i) { return q.o[i]; }), a: order.indexOf(q.a) };
+      return { q: q.q, o: order.map(function (i) { return q.o[i]; }), a: order.indexOf(q.a), e: q.e || '' };
     });
   }
   function tabTest(el, t, d) {
@@ -236,7 +236,8 @@
           var k = +b.getAttribute('data-k');
           if (k === q.a) right++; else wrong.push(q);
           $$('.opt', el).forEach(function (x) { x.disabled = true; var kk = +x.getAttribute('data-k'); if (kk === q.a) x.classList.add('ok'); else if (kk === k) x.classList.add('bad'); });
-          $('#qnext', el).innerHTML = '<div class="btn-row"><button class="btn">' + (i + 1 < qs.length ? 'Keyingi savol' : 'Natijani köriş') + '</button></div>';
+          var fb = k !== q.a ? '<div class="explain bad"><b>✕ Notöğri. Töğri javob:</b> ' + rich(q.o[q.a]) + (q.e ? '<div class="ex-body">' + rich(q.e) + '</div>' : '') + '</div>' : '';
+          $('#qnext', el).innerHTML = fb + '<div class="btn-row"><button class="btn">' + (i + 1 < qs.length ? 'Keyingi savol' : 'Natijani köriş') + '</button></div>';
           $('#qnext .btn', el).onclick = function () { i++; show(); };
         };
       });
@@ -247,7 +248,7 @@
       el.innerHTML = '<div class="card result c-' + g[1] + '"><div class="gauge" style="--p:' + p + '"><div><b>' + p + '%</b><span>' + right + ' / ' + qs.length + '</span></div></div><h2>' + g[0] + '</h2><p class="muted">Taxminiy baho: ' + g[2] + '</p>' +
         '<div class="btn-row"><button class="btn" id="again">Qayta topşiriş</button></div></div>' +
         (wrong.length ? '<div class="sub-h">Xatolar ustida işlaş</div><div class="list">' + wrong.map(function (q) {
-          return '<div class="row noicon" style="cursor:default"><div class="grow"><div class="t">' + rich(q.q) + '</div><div class="s" style="color:var(--green)">✓ ' + rich(q.o[q.a]) + '</div></div></div>';
+          return '<div class="row noicon" style="cursor:default"><div class="grow"><div class="t">' + rich(q.q) + '</div><div class="s" style="color:var(--green)">✓ ' + rich(q.o[q.a]) + '</div>' + (q.e ? '<div class="s" style="color:var(--text2);margin-top:4px">' + rich(q.e) + '</div>' : '') + '</div></div>';
         }).join('') + '</div>' : '');
       $('#again', el).onclick = function () { runQuiz(el, make, onDone); };
     }
@@ -402,7 +403,7 @@
         return shuffle(ABBR).slice(0, 8).map(function (a) {
           var wrong = shuffle(ABBR.filter(function (b) { return b !== a; })).slice(0, 3).map(function (b) { return b[2]; });
           var o = shuffle([a[2]].concat(wrong));
-          return { q: '<span class="lat">' + a[0] + '</span> qisqartmasi nimani anglatadi?', o: o, a: o.indexOf(a[2]) };
+          return { q: '<span class="lat">' + a[0] + '</span> qisqartmasi nimani anglatadi?', o: o, a: o.indexOf(a[2]), e: '<span class="lat">' + a[0] + '</span> (<span class="lat">' + a[1] + '</span>) — ' + a[2] + '.' };
         });
       });
     };
