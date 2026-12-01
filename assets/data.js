@@ -3,7 +3,7 @@ window.PSX = {
   module: {
     title: "Farmakologiya va retseptura asoslari",
     short: "Farmakologiya",
-    author: "Xazratqulova Saodat",
+    author: "Xazratqulova Sadoqat",
     author_role: "Fan öqituvçisi",
     org: "Şahrisabz Abu Ali ibn Sino nomidagi jamoat salomatligi texnikumi",
     region: "Qaşqadaryo viloyati",

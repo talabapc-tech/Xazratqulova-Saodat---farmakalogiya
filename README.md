@@ -2,7 +2,7 @@
 
 "Farmakologiya va retseptura asoslari" moduli — raqamli ta'lim resursi (RTR).
 
-- Muallif: Xazratqulova Saodat, Shahrisabz Abu Ali ibn Sino nomidagi jamoat salomatligi texnikumi
+- Muallif: Xazratqulova Sadoqat, Shahrisabz Abu Ali ibn Sino nomidagi jamoat salomatligi texnikumi
 - Mutaxassislik: 50910208 — Hamshiralik ishi (90 soat: nazariy 20, amaliy 40, mustaqil 30)
 - Samsung One UI uslubidagi dizayn, yorug' va qorong'i rejim, internetsiz ishlaydi (PWA)
 
